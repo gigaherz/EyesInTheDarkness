@@ -6,6 +6,7 @@ import dev.gigaherz.eyes.config.ConfigData;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -89,7 +90,7 @@ public class EyesEntity extends Monster
 
     public void setAggroLevel(float aggro)
     {
-        this.getEntityData().set(AGGRO, Mth.clamp(aggro, 0, 1));
+        this.getEntityData().set(AGGRO, Math.clamp(aggro, 0, 1));
     }
 
     public boolean getIsDormant()
@@ -291,7 +292,7 @@ public class EyesEntity extends Monster
     @Override
     public PushReaction getPistonPushReaction()
     {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override
@@ -517,7 +518,7 @@ public class EyesEntity extends Monster
             if (distToEnemySqr <= reachSqr && this.attackTick <= 0)
             {
                 this.attackTick = 20;
-                this.attacker.swing(InteractionHand.MAIN_HAND);
+                this.attacker.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
                 this.attacker.doHurtTarget(getServerLevel(enemy), enemy);
             }
         }

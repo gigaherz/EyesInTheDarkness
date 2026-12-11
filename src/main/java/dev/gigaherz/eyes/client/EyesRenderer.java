@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -65,9 +64,27 @@ public class EyesRenderer extends EntityRenderer<EyesEntity, EyesRenderer.EyesRe
             state.blockLight = Math.max(state.blockLight, skyLight);
         }
 
-        state.hoff = getBlinkState(entity, partialTick, TEXHEIGHT);
+        state.hoff = getBlinkState(entity, partialTick);
 
         state.aggro = entity.getAggroLevel();
+    }
+
+    private float getBlinkState(EyesEntity entity, float partialTicks)
+    {
+        float hoff = 0;
+        if (entity.blinkingState)
+        {
+            int half_blink = EyesEntity.BLINK_DURATION / 2;
+            if (entity.blinkProgress < half_blink)
+            {
+                hoff = Mth.floor((entity.blinkProgress + partialTicks) * 4f / half_blink) * EyesRenderer.TEXHEIGHT;
+            }
+            else
+            {
+                hoff = Math.max(0, 8 - Mth.floor((entity.blinkProgress + partialTicks) * 4f / half_blink)) * EyesRenderer.TEXHEIGHT;
+            }
+        }
+        return hoff;
     }
 
     @Override
@@ -77,16 +94,16 @@ public class EyesRenderer extends EntityRenderer<EyesEntity, EyesRenderer.EyesRe
         float hoff = state.hoff;
         float aggro = state.aggro;
 
-        float mixAlpha = Mth.clamp((8 - blockLight) / 8.0f, 0, 1);
+        float mixAlpha = Math.clamp((8 - blockLight) / 8.0f, 0, 1);
 
         if (mixAlpha <= 0)
             return;
 
         poseStack.pushPose();
         poseStack.translate(0, state.eyeHeight, 0);
-        poseStack.mulPose(cameraRenderState.orientation);
+        poseStack.rotate(cameraRenderState.orientation);
 
-        float aggroColorAdjust = 1 - Mth.clamp(aggro, 0, 1);
+        float aggroColorAdjust = 1 - Math.clamp(aggro, 0, 1);
 
         collector.order(1).submitCustomGeometry(poseStack, renderTypeBase, (pose, vertexConsumer) ->
                 renderEye(pose, vertexConsumer, state.lightCoords, mixAlpha, aggroColorAdjust, hoff));
@@ -128,23 +145,5 @@ public class EyesRenderer extends EntityRenderer<EyesEntity, EyesRenderer.EyesRe
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(packedLightmapCoords)
                 .setNormal(0, 0, 1);
-    }
-
-    private float getBlinkState(EyesEntity entity, float partialTicks, float th)
-    {
-        float hoff = 0;
-        if (entity.blinkingState)
-        {
-            int half_blink = EyesEntity.BLINK_DURATION / 2;
-            if (entity.blinkProgress < half_blink)
-            {
-                hoff = Mth.floor((entity.blinkProgress + partialTicks) * 4f / half_blink) * th;
-            }
-            else
-            {
-                hoff = Math.max(0, 8 - Mth.floor((entity.blinkProgress + partialTicks) * 4f / half_blink)) * th;
-            }
-        }
-        return hoff;
     }
 }

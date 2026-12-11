@@ -2,8 +2,7 @@ package dev.gigaherz.eyes;
 
 import dev.gigaherz.eyes.config.ConfigData;
 import dev.gigaherz.eyes.entity.EyesEntity;
-import net.minecraft.SharedConstants;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -14,7 +13,6 @@ import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.feline.Ocelot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
@@ -40,8 +38,8 @@ public class EyesInTheDarkness
 
     public static final String MODID = "eyesinthedarkness";
 
-    private static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(BuiltInRegistries.SOUND_EVENT, MODID);
-    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, MODID);
+    private static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> EYES_LAUGH = SOUND_EVENTS.register("eyes_laugh", () -> SoundEvent.createVariableRangeEvent(location("mob.eyes.laugh")));
@@ -50,13 +48,13 @@ public class EyesInTheDarkness
 
     public static final DeferredHolder<EntityType<?>, EntityType<EyesEntity>> EYES = ENTITY_TYPES.register("eyes", name ->
             EntityType.Builder.of(EyesEntity::new, CLASSIFICATION)
-            .setTrackingRange(80)
-            .setUpdateInterval(3)
-            .setShouldReceiveVelocityUpdates(true)
+                    .clientTrackingRange(80)
+                    .updateInterval(3)
+            //.setShouldReceiveVelocityUpdates(true)
             .build(ResourceKey.create(ENTITY_TYPES.getRegistryKey(), name)));
 
     public static final DeferredItem<SpawnEggItem> EYES_EGG = ITEMS.registerItem("eyes_spawn_egg", props ->
-            new SpawnEggItem(props.spawnEgg(EYES.get())));
+            new SpawnEggItem(props.spawns(EYES.get())));
 
     public EyesInTheDarkness(ModContainer container, IEventBus modEventBus)
     {
@@ -69,7 +67,7 @@ public class EyesInTheDarkness
         modEventBus.addListener(this::entityAttributes);
         modEventBus.addListener(this::addItemsToTabs);
 
-        container.registerConfig(ModConfig.Type.SERVER, ConfigData.SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.SYNCED, ConfigData.SYNCED_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, ConfigData.CLIENT_SPEC);
 
         NeoForge.EVENT_BUS.addListener(this::addGoalsToEntity);

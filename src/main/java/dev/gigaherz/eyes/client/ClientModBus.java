@@ -2,17 +2,25 @@ package dev.gigaherz.eyes.client;
 
 import dev.gigaherz.eyes.EyesInTheDarkness;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
-@EventBusSubscriber(value = Dist.CLIENT, modid = EyesInTheDarkness.MODID)
-public class ClientEvents
+@Mod(dist = Dist.CLIENT, value = EyesInTheDarkness.MODID)
+public class ClientModBus
 {
-    @SubscribeEvent
-    public static void registerEntityRenders(final EntityRenderersEvent.RegisterRenderers event)
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister.createEntityRenderers(EyesInTheDarkness.MODID);
+
+    static {
+        ENTITY_RENDERERS.registerRenderer(EyesInTheDarkness.EYES, EyesRenderer::new);
+    }
+
+    public ClientModBus(IEventBus modBus)
     {
-        event.registerEntityRenderer(EyesInTheDarkness.EYES.get(), EyesRenderer::new);
+        ENTITY_RENDERERS.register(modBus);
     }
 
     /* *\/

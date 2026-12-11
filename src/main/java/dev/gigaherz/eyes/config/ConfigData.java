@@ -20,19 +20,18 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Supplier;
 
 public class ConfigData
 {
-    private static final ServerConfig SERVER;
-    public static final ModConfigSpec SERVER_SPEC;
+    private static final ServerConfig SYNCED;
+    public static final ModConfigSpec SYNCED_SPEC;
 
     static
     {
         final Pair<ServerConfig, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(ServerConfig::new);
-        SERVER_SPEC = specPair.getRight();
-        SERVER = specPair.getLeft();
+        SYNCED_SPEC = specPair.getRight();
+        SYNCED = specPair.getLeft();
     }
 
     private static final ClientConfig CLIENT;
@@ -257,40 +256,40 @@ public class ConfigData
         {
             ModConfig config = event.getConfig();
 
-            if (config.getSpec() == SERVER_SPEC)
+            if (config.getSpec() == SYNCED_SPEC)
             {
-                jumpscare = SERVER.jumpscare.get();
-                jumpscareHurtLevel = SERVER.jumpscareHurtLevel.get();
-                eyesCanAttackWhileLit = SERVER.eyesCanAttackWhileLit.get();
-                enableEyeAggressionEscalation = SERVER.enableEyeAggressionEscalation.get();
-                eyeAggressionDependsOnLocalDifficulty = SERVER.eyeAggressionDependsOnLocalDifficulty.get();
-                eyeAggressionDependsOnLightLevel = SERVER.eyeAggressionDependsOnLightLevel.get();
-                eyeIdleVolume = SERVER.eyeIdleVolume.get();
-                eyeDisappearVolume = SERVER.eyeDisappearVolume.get();
-                eyeJumpscareVolume = SERVER.eyeJumpscareVolume.get();
+                jumpscare = SYNCED.jumpscare.get();
+                jumpscareHurtLevel = SYNCED.jumpscareHurtLevel.get();
+                eyesCanAttackWhileLit = SYNCED.eyesCanAttackWhileLit.get();
+                enableEyeAggressionEscalation = SYNCED.enableEyeAggressionEscalation.get();
+                eyeAggressionDependsOnLocalDifficulty = SYNCED.eyeAggressionDependsOnLocalDifficulty.get();
+                eyeAggressionDependsOnLightLevel = SYNCED.eyeAggressionDependsOnLightLevel.get();
+                eyeIdleVolume = SYNCED.eyeIdleVolume.get();
+                eyeDisappearVolume = SYNCED.eyeDisappearVolume.get();
+                eyeJumpscareVolume = SYNCED.eyeJumpscareVolume.get();
 
-                enableNaturalSpawn = SERVER.enableNaturalSpawn.get();
-                maxEyesSpawnDistance = SERVER.maxEyesSpawnDistance.get();
+                enableNaturalSpawn = SYNCED.enableNaturalSpawn.get();
+                maxEyesSpawnDistance = SYNCED.maxEyesSpawnDistance.get();
 
-                spawnCycleIntervalNormal = SERVER.spawnCycleIntervalNormal.get();
-                maxEyesAroundPlayerNormal = SERVER.maxEyesAroundPlayerNormal.get();
-                maxTotalEyesPerDimensionNormal = SERVER.maxTotalEyesPerDimensionNormal.get();
+                spawnCycleIntervalNormal = SYNCED.spawnCycleIntervalNormal.get();
+                maxEyesAroundPlayerNormal = SYNCED.maxEyesAroundPlayerNormal.get();
+                maxTotalEyesPerDimensionNormal = SYNCED.maxTotalEyesPerDimensionNormal.get();
 
-                spawnCycleIntervalMidnight = SERVER.spawnCycleIntervalMidnight.get();
-                maxEyesAroundPlayerMidnight = SERVER.maxEyesAroundPlayerMidnight.get();
-                maxTotalEyesPerDimensionMidnight = SERVER.maxTotalEyesPerDimensionMidnight.get();
+                spawnCycleIntervalMidnight = SYNCED.spawnCycleIntervalMidnight.get();
+                maxEyesAroundPlayerMidnight = SYNCED.maxEyesAroundPlayerMidnight.get();
+                maxTotalEyesPerDimensionMidnight = SYNCED.maxTotalEyesPerDimensionMidnight.get();
 
-                spawnCycleIntervalHalloween = SERVER.spawnCycleIntervalHalloween.get();
-                maxEyesAroundPlayerHalloween = SERVER.maxEyesAroundPlayerHalloween.get();
-                maxTotalEyesPerDimensionHalloween = SERVER.maxTotalEyesPerDimensionHalloween.get();
+                spawnCycleIntervalHalloween = SYNCED.spawnCycleIntervalHalloween.get();
+                maxEyesAroundPlayerHalloween = SYNCED.maxEyesAroundPlayerHalloween.get();
+                maxTotalEyesPerDimensionHalloween = SYNCED.maxTotalEyesPerDimensionHalloween.get();
 
-                speedNoAggro = SERVER.speedNoAggro.get();
-                speedFullAggro = SERVER.speedFullAggro.get();
+                speedNoAggro = SYNCED.speedNoAggro.get();
+                speedFullAggro = SYNCED.speedFullAggro.get();
 
-                longSpawnCycleWarning = SERVER.longSpawnCycleWarning.get();
+                longSpawnCycleWarning = SYNCED.longSpawnCycleWarning.get();
 
-                List<? extends String> biomeRules = orDefault(SERVER.biomeRules.get(), Collections::emptyList);
-                List<? extends String> dimensionRules = orDefault(SERVER.dimensionRules.get(), Collections::emptyList);
+                List<? extends String> biomeRules = orDefault(SYNCED.biomeRules.get(), Collections::emptyList);
+                List<? extends String> dimensionRules = orDefault(SYNCED.dimensionRules.get(), Collections::emptyList);
 
                 BiomeRules.parseRules(biomeRules);
                 DimensionRules.parseRules(dimensionRules);

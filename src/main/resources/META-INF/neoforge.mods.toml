@@ -12,18 +12,18 @@ description='''
 Those eyes you think you saw when walking through the forest at night. No, you did not imagine them.
 '''
 displayURL="https://github.com/gigaherz/EyesInTheDarkness"
-logoFile="logo.png"
+iconFile="logo.png"
 enumExtensions="META-INF/enumextensions.json"
 
 [[dependencies.eyesinthedarkness]]
    modId="neoforge"
    type="required"
-   versionRange="[26.2,)"
+   versionRange="[26.4,)"
    ordering="NONE"
    side="BOTH"
 [[dependencies.eyesinthedarkness]]
    modId="minecraft"
    type="required"
-   versionRange="[26.2,)"
+   versionRange="[26.4,)"
    ordering="NONE"
    side="BOTH"

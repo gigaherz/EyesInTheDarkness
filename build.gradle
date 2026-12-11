@@ -3,11 +3,11 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
-neoForge.version = "26.2.0.1-beta"
-version = "1.12.0"
+neoForge.version = "26.4.0.19-beta"
+version = "1.13.0"
 group = "dev.gigaherz.eyes"
 base.archivesName = "EyesInTheDarkness-${neoForge.minecraftVersion}"
 
@@ -34,14 +34,7 @@ neoForge {
         thismod {
             sourceSet(sourceSets.main)
         }
-        debugstuff {
-            sourceSet(sourceSets.test)
-        }
     }
-}
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.compileClasspath
 }
 
 jar {

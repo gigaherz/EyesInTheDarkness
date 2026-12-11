@@ -2,19 +2,17 @@ package dev.gigaherz.eyes.client;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
-import com.mojang.serialization.Codec;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.gigaherz.eyes.EyesInTheDarkness;
 import dev.gigaherz.eyes.config.ConfigData;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
@@ -23,16 +21,16 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.GuiLayer;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.HudLayer;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Matrix3x2f;
 
 import javax.annotation.Nullable;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = EyesInTheDarkness.MODID)
-public class JumpscareOverlay implements GuiLayer
+public class JumpscareOverlay implements HudLayer
 {
     private static final Identifier TEXTURE_EYES = EyesInTheDarkness.location("textures/entity/eyes2.png");
     private static final Identifier TEXTURE_FLASH = EyesInTheDarkness.location("textures/creepy.png");
@@ -59,9 +57,9 @@ public class JumpscareOverlay implements GuiLayer
             + ANIMATION_SCARE1 + ANIMATION_FADE;
 
     @SubscribeEvent
-    public static void register(RegisterGuiLayersEvent event)
+    public static void register(RegisterHudLayersEvent event)
     {
-        event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, EyesInTheDarkness.location("jumpscare"), INSTANCE);
+        event.registerAbove(VanillaHudLayers.CAMERA_OVERLAYS, EyesInTheDarkness.location("jumpscare"), INSTANCE);
     }
 
     private boolean visible = false;
@@ -101,7 +99,7 @@ public class JumpscareOverlay implements GuiLayer
 
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, DeltaTracker partialTicks)
+    public void render(GuiGraphicsExtractor graphics)
     {
         if (!visible) return;
 
@@ -109,7 +107,7 @@ public class JumpscareOverlay implements GuiLayer
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
 
-        float time = progress + partialTicks.getGameTimeDeltaPartialTick(true);
+        float time = progress + graphics.deltaTracker().getGameTimeDeltaPartialTick(true);
         if (time >= ANIMATION_TOTAL)
         {
             visible = false;
@@ -124,7 +122,7 @@ public class JumpscareOverlay implements GuiLayer
         poseStack.pushMatrix();
         //poseStack.translatef(0.0F, 0.0F, -2000.0F);
 
-        float darkening = Mth.clamp(
+        float darkening = Math.clamp(
                 Math.min(
                         time / ANIMATION_APPEAR,
                         (ANIMATION_TOTAL - time) / ANIMATION_FADE
@@ -165,7 +163,7 @@ public class JumpscareOverlay implements GuiLayer
                 float drawW = Mth.floor(texW * scale1);
                 float drawX = (screenWidth - drawW) / 2;
 
-                customBlit(graphics, RenderPipelines.GUI_TEXTURED, TEXTURE_FLASH, drawX, drawY, drawW, drawH, 0, 0, texW, texH, texW, texH, (alpha << 24) | 0xFFFFFF);
+                customBlit(graphics, GuiPipeline.TEXTURED, TEXTURE_FLASH, drawX, drawY, drawW, drawH, 0, 0, texW, texH, texW, texH, (alpha << 24) | 0xFFFFFF);
             }
         }
 
@@ -198,7 +196,7 @@ public class JumpscareOverlay implements GuiLayer
             int texW = 32;
             int texH = 32;
 
-            customBlit(graphics, RenderPipelines.GUI_TEXTURED, TEXTURE_EYES, drawX, drawY, drawW, drawH, tx, ty, tw, th, texW, texH, 0xFFFFFFFF);
+            customBlit(graphics, GuiPipeline.TEXTURED, TEXTURE_EYES, drawX, drawY, drawW, drawH, tx, ty, tw, th, texW, texH, 0xFFFFFFFF);
         }
 
         poseStack.popMatrix();
@@ -206,7 +204,7 @@ public class JumpscareOverlay implements GuiLayer
 
     public void customBlit(
             GuiGraphicsExtractor graphics,
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             Identifier texture,
             float x0, float y0,
             float xw, float yh,
@@ -215,7 +213,7 @@ public class JumpscareOverlay implements GuiLayer
             float tw, float th,
             int color
     ) {
-        GpuTextureView gputextureview = Minecraft.getInstance().getTextureManager().getTexture(texture).getTextureView();
+        GpuTextureView gputextureview = Minecraft.getInstance().getTextureManager().getTexture(texture).textureView();
         graphics.submitGuiElementRenderState(
                         new BlitRenderStateF(
                                 pipeline,
@@ -236,7 +234,7 @@ public class JumpscareOverlay implements GuiLayer
     }
 
     public record BlitRenderStateF(
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             Matrix3x2f pose,
             float x0,
@@ -253,7 +251,7 @@ public class JumpscareOverlay implements GuiLayer
     ) implements GuiElementRenderState
     {
         public BlitRenderStateF(
-                RenderPipeline pipeline,
+                GuiPipeline pipeline,
                 TextureSetup textureSetup,
                 Matrix3x2f pose,
                 float x0,
