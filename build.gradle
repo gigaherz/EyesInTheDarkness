@@ -7,11 +7,11 @@ plugins {
 }
 
 neoForge.version = "21.1.268"
-version = "1.4.7"
+version = "1.4.8"
 group = "dev.gigaherz.eyes"
 base.archivesName = "EyesInTheDarkness-${neoForge.minecraftVersion}"
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     runs {
