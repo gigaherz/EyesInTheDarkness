@@ -3,11 +3,11 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.150'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
-neoForge.version = "21.1.268"
-version = "1.4.8"
+neoForge.version = "21.1.269"
+version = "1.4.9"
 group = "dev.gigaherz.eyes"
 base.archivesName = "EyesInTheDarkness-${neoForge.minecraftVersion}"
 
