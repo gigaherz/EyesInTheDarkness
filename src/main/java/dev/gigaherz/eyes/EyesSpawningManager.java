@@ -193,8 +193,9 @@ public class EyesSpawningManager implements CustomSpawner
             pos.set(sX, 0, sZ);
 
             int maxY = parent.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+            int minY = player.level().getMinY()+1;
 
-            double sY = Math.clamp(parent.getRandom().nextFloat() * d + positionVec.y(), player.level().getMinY()+1, maxY);
+            double sY = maxY < minY ? minY : Math.clamp(parent.getRandom().nextFloat() * d + positionVec.y(), minY, maxY);
             pos.setY((int) sY);
 
             double pX = pos.getX() + 0.5D;
